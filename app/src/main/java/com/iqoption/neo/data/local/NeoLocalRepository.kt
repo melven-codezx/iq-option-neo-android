@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.iqoption.neo.domain.engine.SeedTradeData
+import com.iqoption.neo.domain.model.AppThemeOption
 import com.iqoption.neo.domain.model.BotSettings
 import com.iqoption.neo.domain.model.TradeRecord
 import kotlinx.coroutines.flow.Flow
@@ -35,11 +36,18 @@ class NeoLocalRepository(private val context: Context) {
         val SMART_MARTINGALE = booleanPreferencesKey("smart_martingale")
         val TICKET_MINUTES = intPreferencesKey("default_ticket_minutes")
         val NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
+        val APP_THEME = stringPreferencesKey("app_theme_option")
         val TRADES_JSON = stringPreferencesKey("trades_history_json")
         val DISABLED_STRATEGIES = stringSetPreferencesKey("disabled_strategy_ids")
+        val SAVED_EMAIL = stringPreferencesKey("saved_iq_email")
+        val REMEMBER_EMAIL = booleanPreferencesKey("remember_iq_email")
     }
 
     val settingsFlow: Flow<BotSettings> = context.neoDataStore.data.map { prefs ->
+        val themeRaw = prefs[Keys.APP_THEME] ?: AppThemeOption.NEO_DARK.name
+        val theme = runCatching { AppThemeOption.valueOf(themeRaw) }
+            .getOrDefault(AppThemeOption.NEO_DARK)
+
         BotSettings(
             baseStakeUsd = prefs[Keys.BASE_STAKE] ?: 1.00,
             stopLossPct = prefs[Keys.STOP_LOSS_PCT] ?: 0.20,
@@ -47,7 +55,8 @@ class NeoLocalRepository(private val context: Context) {
             maxGaleLevel = (prefs[Keys.MAX_GALE] ?: 2).coerceIn(0, 2),
             smartMartingaleEnabled = prefs[Keys.SMART_MARTINGALE] ?: true,
             defaultTicketMinutes = prefs[Keys.TICKET_MINUTES] ?: 1,
-            notificationsEnabled = prefs[Keys.NOTIFICATIONS] ?: true
+            notificationsEnabled = prefs[Keys.NOTIFICATIONS] ?: true,
+            appTheme = theme
         )
     }
 
@@ -65,6 +74,12 @@ class NeoLocalRepository(private val context: Context) {
         prefs[Keys.DISABLED_STRATEGIES] ?: emptySet()
     }
 
+    val savedEmailFlow: Flow<Pair<String, Boolean>> = context.neoDataStore.data.map { prefs ->
+        val email = prefs[Keys.SAVED_EMAIL] ?: ""
+        val remember = prefs[Keys.REMEMBER_EMAIL] ?: true
+        email to remember
+    }
+
     suspend fun saveSettings(settings: BotSettings) {
         context.neoDataStore.edit { prefs ->
             prefs[Keys.BASE_STAKE] = settings.baseStakeUsd.coerceIn(1.0, 25.0)
@@ -74,6 +89,7 @@ class NeoLocalRepository(private val context: Context) {
             prefs[Keys.SMART_MARTINGALE] = settings.smartMartingaleEnabled
             prefs[Keys.TICKET_MINUTES] = if (settings.defaultTicketMinutes == 5) 5 else 1
             prefs[Keys.NOTIFICATIONS] = settings.notificationsEnabled
+            prefs[Keys.APP_THEME] = settings.appTheme.name
         }
     }
 
@@ -94,6 +110,13 @@ class NeoLocalRepository(private val context: Context) {
             val current = prefs[Keys.DISABLED_STRATEGIES]?.toMutableSet() ?: mutableSetOf()
             if (enabled) current.remove(strategyId) else current.add(strategyId)
             prefs[Keys.DISABLED_STRATEGIES] = current
+        }
+    }
+
+    suspend fun saveLoginPreference(email: String, remember: Boolean) {
+        context.neoDataStore.edit { prefs ->
+            prefs[Keys.REMEMBER_EMAIL] = remember
+            prefs[Keys.SAVED_EMAIL] = if (remember) email.trim() else ""
         }
     }
 }

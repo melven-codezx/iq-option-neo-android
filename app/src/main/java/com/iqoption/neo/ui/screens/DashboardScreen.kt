@@ -88,12 +88,24 @@ fun DashboardScreen(
         Spacer(modifier = Modifier.height(6.dp))
 
         // Saldo DEMO e Lucro
-        Text(
-            text = "Meu Saldo DEMO",
-            color = NeoColors.TextSecondary,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium
-        )
+        val isLiveApi = uiState.loginState.connectionMode == com.iqoption.neo.domain.model.SessionConnectionMode.LIVE_IQ_DEMO
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Meu Saldo DEMO",
+                color = NeoColors.TextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = if (isLiveApi) "• IQ Option API" else "• Simulador",
+                color = if (isLiveApi) NeoColors.GreenWin else NeoColors.CyanPrimary,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "$${String.format(Locale.US, "%.2f", uiState.demoBalanceUsd)}",

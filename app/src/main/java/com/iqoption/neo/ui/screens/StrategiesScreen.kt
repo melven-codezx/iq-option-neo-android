@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -46,6 +45,7 @@ import com.iqoption.neo.domain.model.StrategyTier
 import com.iqoption.neo.domain.model.TradingStrategyInfo
 import com.iqoption.neo.ui.components.NeoGlassCard
 import com.iqoption.neo.ui.components.SparklineChart
+import com.iqoption.neo.ui.components.StrategyBadgeIcon
 import com.iqoption.neo.ui.state.NeoUiState
 import com.iqoption.neo.ui.theme.NeoColors
 import java.util.Locale
@@ -151,21 +151,10 @@ fun StrategiesScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(accent.copy(alpha = 0.20f))
-                                    .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(12.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.AutoGraph,
-                                    contentDescription = null,
-                                    tint = accent,
-                                    modifier = Modifier.size(21.dp)
-                                )
-                            }
+                            StrategyBadgeIcon(
+                                strategyId = strat.id,
+                                accentColor = accent
+                            )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(

@@ -54,14 +54,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.iqoption.neo.domain.model.AppThemeOption
 import com.iqoption.neo.domain.model.BotSettings
 import com.iqoption.neo.ui.components.NeoGlassCard
 import com.iqoption.neo.ui.state.NeoUiState
 import com.iqoption.neo.ui.theme.NeoColors
+import com.iqoption.neo.ui.theme.paletteForTheme
 import java.util.Locale
 
 private enum class SettingDialog {
-    STAKE, STOP_LOSS, TAKE_PROFIT, GALE, DURATION, ABOUT
+    STAKE, STOP_LOSS, TAKE_PROFIT, GALE, DURATION, THEME, ABOUT
 }
 
 @Composable
@@ -243,7 +245,7 @@ fun SettingsScreen(
                 iconTint = NeoColors.CyanPrimary,
                 label = "Tema do App",
                 value = s.themeName,
-                onClick = {}
+                onClick = { activeDialog = SettingDialog.THEME }
             )
             HorizontalDivider(color = NeoColors.CardBorder)
             SettingNavRow(
@@ -308,6 +310,11 @@ fun SettingsScreen(
             title = "Duração Padrão dos Tickets",
             options = listOf(1 to "1 min (M1)", 5 to "5 min (M5)"),
             onSelect = { mins -> onUpdateSettings { it.copy(defaultTicketMinutes = mins) } },
+            onDismiss = { activeDialog = null }
+        )
+        SettingDialog.THEME -> ThemePickerDialog(
+            currentTheme = s.appTheme,
+            onSelect = { theme -> onUpdateSettings { it.copy(appTheme = theme) } },
             onDismiss = { activeDialog = null }
         )
         SettingDialog.ABOUT -> AlertDialog(
@@ -408,6 +415,73 @@ private fun <T> OptionPickerDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text("Cancelar", color = NeoColors.CyanPrimary)
+            }
+        }
+    )
+}
+
+@Composable
+private fun ThemePickerDialog(
+    currentTheme: AppThemeOption,
+    onSelect: (AppThemeOption) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = NeoColors.SurfaceCard,
+        title = { Text("Escolher Tema do App", color = NeoColors.TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppThemeOption.entries.forEach { option ->
+                    val p = paletteForTheme(option)
+                    val selected = option == currentTheme
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (selected) NeoColors.BlueElectric.copy(alpha = 0.22f) else NeoColors.SurfaceElevated)
+                            .clickable {
+                                onSelect(option)
+                                onDismiss()
+                            }
+                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .background(p.bgDeep)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .background(p.cyanPrimary)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = option.displayName,
+                                color = NeoColors.TextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            Text(
+                                text = option.description,
+                                color = NeoColors.TextSecondary,
+                                fontSize = 11.5.sp
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Fechar", color = NeoColors.CyanPrimary)
             }
         }
     )
