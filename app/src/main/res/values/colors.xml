@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="neo_bg">#060A18</color>
+    <color name="neo_surface">#101A3E</color>
+    <color name="neo_cyan">#00D4FF</color>
+    <color name="neo_orange">#F97316</color>
+</resources>
